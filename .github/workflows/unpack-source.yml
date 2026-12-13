@@ -1,0 +1,24 @@
+name: Unpack Astro Source Once
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace legacy files with clean Astro source
+        run: |
+          test -f wileyz-src.tar.gz
+          rm -rf 2019 archives css js libs medias favicon.png index.html wileyz-dist.tar.gz
+          tar -xzf wileyz-src.tar.gz --exclude='.github' --exclude='./.github'
+          rm -f wileyz-src.tar.gz
+          git config user.name "ZWiley"
+          git config user.email "ZWiley@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: switch repository to clean Astro source with /admin/ CMS"
+          git push origin HEAD:master
