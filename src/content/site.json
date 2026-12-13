@@ -1,0 +1,48 @@
+{
+  "name": "wileyz",
+  "subtitle": "写作、代码与长期实验",
+  "description": "wileyz 的个人主页。关于代码、系统、中文排版，以及值得反复翻看的笔记。",
+  "author": "wileyz",
+  "email": "",
+  "github": "https://github.com/zwiley",
+  "x": "",
+  "knowledgeBase": {
+    "label": "随记",
+    "title": "ZWiley 的随记",
+    "href": "https://zwiley.github.io/mybook/",
+    "description": "原样保留的旧站技术知识库（MkDocs），收纳 C++、计算机基础、Muduo 源码、数据库与 Go 读书笔记。"
+  },
+  "intro": {
+    "title": "代码、系统与值得反复翻看的笔记。",
+    "paragraphs": [
+      "你好，我是 wileyz。这里放着我的技术笔记、小作品，以及一些还在慢慢成形的想法。",
+      "把问题想清楚，把东西做扎实，再用简单的话写下来。"
+    ]
+  },
+  "about": {
+    "isSample": true,
+    "heading": "保持好奇，\n认真做一些小东西。",
+    "paragraphs": [
+      "我是 wileyz，一个喜欢写代码、整理笔记的人。我关心一个系统如何运转，也在意一页文字读起来是否舒服。",
+      "这个小站是我的公开工作桌：放下做过的尝试，记下当时的选择，也给尚未想明白的问题留一点位置。",
+      "比起不断添置新工具，我更愿意把手边的东西用熟。遇到值得分享的细节，就慢慢写成一篇文章。"
+    ],
+    "short": "喜欢把复杂的事情拆开看，也喜欢把零散的经验写成能读懂的文字。这是一个存放思考、练习与小作品的地方。",
+    "interests": [
+      { "title": "系统工程", "description": "沿着一次请求走过的路径，理解接口、状态和边界。" },
+      { "title": "写作与信息架构", "description": "把笔记整理到下次需要时，能顺着线索找回来。" },
+      { "title": "前端排版与交互", "description": "关心字距、留白，以及按下按钮之后发生的事。" },
+      { "title": "个人工具流", "description": "用小脚本处理重复工作，让工具停留在合适的位置。" }
+    ],
+    "timeline": [
+      { "year": "2026 — 至今", "title": "整理与公开", "description": "整理散落的技术笔记，搭建一个愿意长期维护的个人站点。" },
+      { "year": "2025", "title": "做小规模实验", "description": "从日常需求出发，尝试阅读工具、调试界面与排版练习。" },
+      { "year": "更早", "title": "学习与积累", "description": "阅读代码，记录问题，在动手的过程中形成自己的判断。" }
+    ],
+    "tools": [
+      { "category": "开发", "items": ["TypeScript", "Astro", "Git", "终端"] },
+      { "category": "写作与设计", "items": ["Markdown", "Figma", "纸笔"] },
+      { "category": "环境", "items": ["macOS", "VS Code", "一个安静的桌面"] }
+    ]
+  }
+}

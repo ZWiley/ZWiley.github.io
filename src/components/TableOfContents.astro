@@ -1,0 +1,158 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const sections = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+{sections.length > 0 && (
+  <>
+    <details class="mobile-toc">
+      <summary>本文目录 <span aria-hidden="true">＋</span></summary>
+      <nav aria-label="移动端文章目录">
+        {sections.map((heading) => (
+          <a href={`#${heading.slug}`} data-toc-link class:list={{ nested: heading.depth === 3 }} title={heading.text}>
+            {heading.text}
+          </a>
+        ))}
+      </nav>
+    </details>
+    <aside class="desktop-toc">
+      <div class="toc-inner">
+        <p class="eyebrow">ON THIS PAGE</p>
+        <p class="toc-heading">阅读索引</p>
+        <nav aria-label="文章目录">
+          {sections.map((heading) => (
+            <a href={`#${heading.slug}`} data-toc-link class:list={{ nested: heading.depth === 3 }} title={heading.text}>
+              {heading.text}
+            </a>
+          ))}
+        </nav>
+        <a class="back-top text-link" href="#main-content">回到页首 ↑</a>
+      </div>
+    </aside>
+  </>
+)}
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+  const headings = [...document.querySelectorAll<HTMLElement>('.article-body h2, .article-body h3')];
+
+  function highlightSection() {
+    let current = headings[0];
+    for (const heading of headings) {
+      if (heading.getBoundingClientRect().top <= window.innerHeight * 0.3) current = heading;
+    }
+    for (const link of links) {
+      if (current && decodeURIComponent(link.hash.slice(1)) === current.id) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    }
+  }
+
+  if (headings.length) {
+    let observer: IntersectionObserver;
+
+    function observeHeadings() {
+      observer?.disconnect();
+      const bottomMargin = window.innerHeight * 0.7;
+      observer = new IntersectionObserver(highlightSection, {
+        rootMargin: `0px 0px -${bottomMargin}px 0px`,
+        threshold: 0,
+      });
+      headings.forEach((heading) => observer.observe(heading));
+      highlightSection();
+    }
+
+    observeHeadings();
+    window.addEventListener('resize', observeHeadings);
+  }
+</script>
+
+<style>
+  .desktop-toc {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .toc-inner {
+    position: sticky;
+    top: 2.5rem;
+    max-height: calc(100dvh - 5rem);
+    overflow-y: auto;
+    border-left: 1px solid var(--color-rule);
+    padding: 0.3rem 0 0.3rem 1.5rem;
+  }
+
+  .toc-heading {
+    margin-block: 0.35rem 1rem;
+    font-size: 0.8125rem;
+  }
+
+  nav a {
+    display: block;
+    min-height: 44px;
+    padding-block: 0.7rem;
+    overflow: clip;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    line-height: 1.8;
+    text-overflow: ellipsis;
+  }
+
+  nav a.nested {
+    padding-left: 0.85rem;
+    font-size: 0.6875rem;
+  }
+
+  nav a[aria-current='location'] {
+    color: var(--color-accent);
+  }
+
+  .back-top {
+    margin-top: 1.5rem;
+    color: var(--color-subtle);
+    font-size: 0.6875rem;
+  }
+
+  .mobile-toc {
+    display: none;
+    border-block: 1px solid var(--color-rule);
+    margin-bottom: 2.5rem;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 52px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mobile-toc nav {
+    padding-bottom: 1rem;
+  }
+
+  @media (max-width: 950px) {
+    .desktop-toc {
+      display: none;
+    }
+
+    .mobile-toc {
+      display: block;
+    }
+  }
+</style>

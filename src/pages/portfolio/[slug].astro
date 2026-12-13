@@ -1,0 +1,181 @@
+---
+import { render } from 'astro:content';
+import type { InferGetStaticPropsType } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCover from '../../components/ProjectCover.astro';
+import ContentBody from '../../components/ContentBody.astro';
+import { getProjects } from '../../utils/content';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<BaseLayout title={project.data.title} description={project.data.summary}>
+  <header class="page-heading project-header">
+    <a class="breadcrumb" href="/portfolio/">← 返回作品集</a>
+    <h1>{project.data.title}</h1>
+    <p class="subtitle">{project.data.subtitle}</p>
+    {project.data.isSample && <p class="editor-note">这是一个示例作品，可在 <code>src/content/projects/</code> 中替换。项目状态、技术栈与复盘均为演示内容。</p>}
+  </header>
+
+  <figure class="project-plate">
+    <ProjectCover pattern={project.data.coverPattern} title={project.data.title} />
+  </figure>
+
+  <div class="project-overview">
+    <dl class="specifications">
+      <div><dt>年份</dt><dd class="numeric">{project.data.year}</dd></div>
+      <div><dt>状态</dt><dd>{project.data.status}</dd></div>
+      <div><dt>角色</dt><dd>{project.data.role}</dd></div>
+      <div><dt>技术栈</dt><dd>{project.data.stack.join(' / ')}</dd></div>
+    </dl>
+    <section class="project-highlights" aria-labelledby="highlights-title">
+      <h2 id="highlights-title">值得一提的细节</h2>
+      <p>{project.data.summary}</p>
+      <ul>{project.data.highlights.map((highlight) => <li>{highlight}</li>)}</ul>
+    </section>
+  </div>
+
+  <div class="project-links">
+    {project.data.demoUrl ? (
+      <a class="button" href={project.data.demoUrl}>打开演示 <span aria-hidden="true">↗</span></a>
+    ) : <p>演示链接待填入 · 在对应 Markdown 的 <code>demoUrl</code> 配置</p>}
+    {project.data.repoUrl ? (
+      <a class="button" href={project.data.repoUrl}>查看源码 <span aria-hidden="true">↗</span></a>
+    ) : <p>源码仓库待填入 · 在对应 Markdown 的 <code>repoUrl</code> 配置</p>}
+  </div>
+
+  <section class="project-story" aria-label="设计与实现复盘">
+    <p class="eyebrow">DESIGN & PROCESS / 设计与复盘</p>
+    <ContentBody><Content /></ContentBody>
+  </section>
+  <a class="text-link return-link" href="/portfolio/">← 回到全部作品</a>
+</BaseLayout>
+
+<style>
+  .project-header {
+    padding-top: 2rem;
+  }
+
+  h1 {
+    margin-top: 1.75rem;
+  }
+
+  .subtitle {
+    margin-block: 1.25rem 1.75rem;
+    color: var(--color-muted);
+    font-size: 1.125rem;
+  }
+
+  .editor-note {
+    max-width: 46rem;
+  }
+
+  .project-plate {
+    aspect-ratio: 18 / 11;
+    overflow: clip;
+    background: var(--color-paper-2);
+  }
+
+  .project-overview {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3rem;
+    margin-top: 3rem;
+  }
+
+  .specifications {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+
+  .specifications div {
+    border-top: 1px solid var(--color-rule);
+    padding-block: 0.85rem;
+  }
+
+  dt {
+    color: var(--color-subtle);
+    font-size: 0.6875rem;
+  }
+
+  dd {
+    margin: 0.25rem 0 0;
+    overflow-wrap: anywhere;
+  }
+
+  .project-highlights {
+    grid-column: span 2;
+  }
+
+  h2 {
+    margin-bottom: 1rem;
+    font-size: 1.6rem;
+  }
+
+  .project-highlights p,
+  .project-highlights li {
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+  }
+
+  .project-highlights ul {
+    margin-top: 1.25rem;
+    padding-left: 1.25rem;
+  }
+
+  .project-highlights li {
+    padding-left: 0.25rem;
+    margin-block: 0.5rem;
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+    margin-block: 2rem 4rem;
+    border-block: 1px solid var(--color-rule);
+    padding-block: 1.5rem;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .project-links code {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+  }
+
+  .project-story {
+    max-width: var(--width-reading);
+    margin-inline: auto;
+  }
+
+  .project-story > .eyebrow {
+    margin-bottom: 2rem;
+  }
+
+  .return-link {
+    margin-top: 3rem;
+  }
+
+  @media (max-width: 760px) {
+    .project-overview {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+
+    .project-highlights {
+      grid-column: auto;
+    }
+
+  }
+</style>
+

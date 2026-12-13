@@ -1,0 +1,242 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config/site';
+
+const contacts = [
+  { label: 'Email', value: site.email, href: site.email ? `mailto:${site.email}` : '', field: 'email' },
+  { label: 'GitHub', value: site.github, href: site.github, field: 'github' },
+  {
+    label: '随记知识库',
+    value: site.knowledgeBase.href.replace(/^https?:\/\//, '').replace(/\/$/, ''),
+    href: site.knowledgeBase.href,
+    field: '',
+  },
+  { label: 'X / Twitter', value: site.x, href: site.x, field: 'x' },
+  { label: 'RSS', value: '不追热点，订阅更新', href: '/rss.xml', field: '' },
+];
+---
+
+<BaseLayout title="关于我" description="屏幕背后的 wileyz：关注的事情、走过的阶段，以及手边的工具。">
+  <header class="page-heading">
+    <p class="eyebrow">A NOTE ABOUT ME / 关于我</p>
+    <h1>{site.about.heading}</h1>
+  </header>
+  <div class="about-layout">
+    <section class="introduction" aria-label="个人介绍">
+      {site.about.isSample && <p class="editor-note">示例占位，可在 <code>src/config/site.ts</code> 中替换为你的真实介绍。</p>}
+      {site.about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      <p class="signature">— {site.author}</p>
+    </section>
+    <aside class="margin-note">
+      <span class="monogram" aria-hidden="true">W<span>·</span>Z</span>
+      <p class="eyebrow">A WORK IN PROGRESS</p>
+      <p>保持好奇。<br />允许缓慢。<br />留一点空白。</p>
+    </aside>
+  </div>
+
+  <section class="section" aria-labelledby="interests-title">
+    <div class="section-heading"><h2 id="interests-title">正在关注 <small>INTERESTS</small></h2></div>
+    <dl class="interests">
+      {site.about.interests.map((interest) => (
+        <div><dt>{interest.title}</dt><dd>{interest.description}</dd></div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="section" aria-labelledby="timeline-title">
+    <div class="section-heading">
+      <h2 id="timeline-title">一些来时的路 <small>ALONG THE WAY</small></h2>
+      {site.about.isSample && <span class="sample-badge">经历为示例，可替换</span>}
+    </div>
+    <ol class="timeline">
+      {site.about.timeline.map((stage) => (
+        <li>
+          <span class="timeline-year numeric">{stage.year}</span>
+          <div><h3>{stage.title}</h3><p>{stage.description}</p></div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section" aria-labelledby="tools-title">
+    <div class="section-heading"><h2 id="tools-title">手边的工具 <small>TOOLBOX</small></h2></div>
+    <dl class="tools">
+      {site.about.tools.map((group) => (
+        <div><dt>{group.category}</dt><dd>{group.items.join(' · ')}</dd></div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="section" aria-labelledby="contact-title">
+    <div class="section-heading"><h2 id="contact-title">保持联系 <small>SAY HELLO</small></h2></div>
+    <p class="contact-intro">关于文章、工具，或一个值得琢磨的问题。</p>
+    <ul class="contacts">
+      {contacts.map((contact) => {
+        const external = contact.href.startsWith('https://') || contact.href.startsWith('http://');
+        return (
+          <li>
+            {contact.href ? (
+              <a href={contact.href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}
+                data-astro-prefetch={external ? 'false' : undefined}>
+                <span>{contact.label} ↗</span><small>{contact.value}</small>
+              </a>
+            ) : (
+              <div><span>{contact.label}</span><small>待填入 · site.ts 中的 {contact.field}</small></div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  h1 {
+    white-space: pre-line;
+  }
+
+  .about-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 5rem;
+  }
+
+  .introduction {
+    max-width: var(--width-reading);
+  }
+
+  .introduction > p + p {
+    margin-top: 1.5rem;
+  }
+
+  .signature {
+    font-family: var(--font-display);
+    font-size: 2rem;
+  }
+
+  .margin-note {
+    border-left: 1px solid var(--color-rule);
+    padding-left: 2rem;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+  }
+
+  .monogram {
+    display: block;
+    margin-bottom: 1.5rem;
+    font-family: var(--font-display);
+    font-size: 4.75rem;
+    line-height: 1;
+    letter-spacing: -0.08em;
+  }
+
+  .monogram span {
+    color: var(--color-accent);
+  }
+
+  .margin-note .eyebrow {
+    margin-bottom: 1rem;
+    font-size: 0.6875rem;
+  }
+
+  dl {
+    margin: 0;
+  }
+
+  .interests div,
+  .tools div,
+  .timeline li {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 1rem 2.5rem;
+    border-top: 1px solid var(--color-rule);
+    padding-block: 1.4rem;
+  }
+
+  .interests dt {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.125rem;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+  }
+
+  .timeline {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .timeline-year {
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+
+  .timeline h3 {
+    margin-bottom: 0.5rem;
+    font-size: 1.125rem;
+  }
+
+  .timeline p,
+  .tools dt,
+  .contact-intro {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+
+  .contacts {
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contacts li {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .contacts a,
+  .contacts li > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    min-height: 60px;
+    padding-block: 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .contacts span {
+    white-space: nowrap;
+  }
+
+  .contacts small {
+    color: var(--color-subtle);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 760px) {
+    .about-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+
+    .margin-note {
+      display: none;
+    }
+
+    .interests div,
+    .tools div,
+    .timeline li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.6rem;
+    }
+  }
+</style>
+

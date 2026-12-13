@@ -1,0 +1,81 @@
+/* Hallmark · genre: editorial · macrostructure: Split Studio · theme: Atelier · enrichment: Tier-B hand-SVG · nav: N6 · footer: Ft6 */
+/* Hallmark · audience: engineers & technical readers · use: read essays & inspect crafted works · tone: editorial atelier */
+
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/newsreader-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light;
+  --color-paper: oklch(97.2% 0.008 82);
+  --color-surface: oklch(99.1% 0.004 82);
+  --color-paper-2: oklch(94.4% 0.011 80);
+  --color-paper-3: oklch(91.2% 0.013 78);
+  --color-rule: oklch(83% 0.011 78);
+  --color-rule-strong: oklch(68% 0.012 72);
+  --color-ink: oklch(20% 0.012 58);
+  --color-muted: oklch(43% 0.010 64);
+  --color-subtle: oklch(47% 0.010 66);
+  --color-accent: oklch(50% 0.155 30);
+  --color-accent-soft: oklch(93.5% 0.028 36);
+  --color-focus: var(--color-accent);
+  --color-art-indigo: oklch(38% 0.075 252);
+  --color-art-indigo-soft: oklch(92.5% 0.022 248);
+  --color-art-sage: oklch(46% 0.068 154);
+  --color-art-sage-soft: oklch(93% 0.022 154);
+  --color-art-ochre: oklch(64% 0.115 76);
+  --color-art-ochre-soft: oklch(94% 0.028 80);
+  --color-btn-bg: oklch(20% 0.012 58);
+  --color-btn-ink: oklch(97.5% 0.006 82);
+  --shadow-card: 0 1px 2px oklch(20% 0.012 58 / 0.04), 0 10px 26px -18px oklch(20% 0.012 58 / 0.12);
+  --shadow-card-hover: 0 2px 6px oklch(20% 0.012 58 / 0.06), 0 16px 32px -18px oklch(20% 0.012 58 / 0.16);
+  --font-display: 'Newsreader', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'STSong', Georgia, serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --width-site: 1160px;
+  --width-reading: 66ch;
+  --space-gutter: clamp(1.125rem, 5vw, 4rem);
+  --ease-editorial: cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-paper: oklch(14.8% 0.008 58);
+  --color-surface: oklch(18.8% 0.009 58);
+  --color-paper-2: oklch(21.5% 0.010 58);
+  --color-paper-3: oklch(25.0% 0.011 58);
+  --color-rule: oklch(30% 0.010 58);
+  --color-rule-strong: oklch(44% 0.011 60);
+  --color-ink: oklch(92.5% 0.009 78);
+  --color-muted: oklch(79% 0.009 74);
+  --color-subtle: oklch(71% 0.009 72);
+  --color-accent: oklch(69% 0.138 34);
+  --color-accent-soft: oklch(24% 0.042 34);
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --color-art-indigo: oklch(68% 0.078 248);
+  --color-art-indigo-soft: oklch(23% 0.032 250);
+  --color-art-sage: oklch(69% 0.070 154);
+  --color-art-sage-soft: oklch(23% 0.028 154);
+  --color-art-ochre: oklch(75% 0.105 78);
+  --color-art-ochre-soft: oklch(24% 0.035 76);
+  --color-btn-bg: oklch(93% 0.008 78);
+  --color-btn-ink: oklch(15% 0.009 58);
+}
+

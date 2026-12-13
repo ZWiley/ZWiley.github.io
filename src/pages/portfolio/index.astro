@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getProjects } from '../../utils/content';
+
+const projects = await getProjects();
+---
+
+<BaseLayout title="作品集" description="从一个小问题开始：阅读工具、链路可视化与中文排版实验。">
+  <header class="page-heading">
+    <p class="eyebrow">THE WORKSHOP / 作品集</p>
+    <h1>把想法，做成可以用的东西。</h1>
+    <p class="lead">一些小工具与设计练习。这里也记录它们为什么这样做，以及哪些地方还没有想好。</p>
+    <p class="meta numeric project-count">{projects.length} 件作品 · 按整理顺序陈列</p>
+  </header>
+  {projects.some((project) => project.data.isSample) && (
+    <p class="editor-note">标有「示例作品」的项目用于展示页面结构，可在 <code>src/content/projects/</code> 中替换为你的真实作品。</p>
+  )}
+  <div class="portfolio-grid">
+    {projects.map((project, index) => <ProjectCard project={project} leading={index === 0} showHighlights />)}
+  </div>
+  {projects.length === 0 && <p class="editor-note">作品正在整理中。</p>}
+</BaseLayout>
+
+<style>
+  .page-heading .lead {
+    max-width: 41rem;
+    text-wrap: pretty;
+  }
+
+  .project-count {
+    margin-top: 1.5rem;
+  }
+
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem;
+    margin-top: 2.5rem;
+  }
+
+  @media (max-width: 760px) {
+    .portfolio-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+

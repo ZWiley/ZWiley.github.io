@@ -1,0 +1,53 @@
+---
+import '../styles/prose.css';
+---
+
+<div class="prose"><slot /></div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.prose .astro-code').forEach((block) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-frame';
+    const toolbar = document.createElement('div');
+    toolbar.className = 'code-toolbar';
+    const language = document.createElement('span');
+    language.textContent = block.dataset.language || 'text';
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.textContent = '复制';
+    copy.setAttribute('aria-label', '复制代码');
+    const feedback = document.createElement('span');
+    feedback.className = 'sr-only';
+    feedback.setAttribute('role', 'status');
+    toolbar.append(language, copy, feedback);
+    block.before(wrapper);
+    wrapper.append(toolbar, block);
+
+    copy.addEventListener('click', async () => {
+      copy.disabled = true;
+      try {
+        await navigator.clipboard.writeText(block.querySelector('code')!.textContent ?? '');
+        copy.textContent = '已复制';
+        feedback.textContent = '代码已复制到剪贴板';
+      } catch {
+        copy.textContent = '请手动复制';
+        feedback.textContent = '浏览器未允许复制，请选中代码后手动复制';
+      }
+      window.setTimeout(() => {
+        copy.textContent = '复制';
+        copy.disabled = false;
+      }, 2000);
+    });
+  });
+
+  document.querySelectorAll<HTMLTableElement>('.prose table').forEach((table) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'table-scroll';
+    wrapper.tabIndex = 0;
+    wrapper.setAttribute('role', 'region');
+    wrapper.setAttribute('aria-label', '文章表格，可横向滚动');
+    table.before(wrapper);
+    wrapper.append(table);
+  });
+</script>
+

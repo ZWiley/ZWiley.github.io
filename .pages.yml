@@ -1,0 +1,128 @@
+content:
+  - name: blog
+    label: 博客文章
+    type: collection
+    path: src/content/blog
+    format: yaml-frontmatter
+    subfolders: false
+    filename: { template: '{primary}.md', field: create }
+    view:
+      primary: title
+      fields: [title, pubDate, draft, isSample]
+      sort: [pubDate, title]
+      default:
+        sort: pubDate
+        order: desc
+    fields:
+      - { name: title, label: 标题, type: string, required: true }
+      - { name: description, label: 摘要, type: text, required: true }
+      - name: pubDate
+        label: 发布日期
+        type: date
+        required: true
+        options: { format: yyyy-MM-dd }
+      - name: updatedDate
+        label: 更新日期
+        type: date
+        options: { format: yyyy-MM-dd }
+      - { name: tags, label: 标签, type: string, list: true }
+      - { name: featured, label: 首页精选, type: boolean, default: false }
+      - { name: draft, label: 存为草稿, type: boolean, default: true }
+      - { name: isSample, label: 示例标记, type: boolean, default: false }
+      - { name: body, label: 正文, type: rich-text }
+  - name: projects
+    label: 作品集
+    type: collection
+    path: src/content/projects
+    format: yaml-frontmatter
+    subfolders: false
+    filename: { template: '{primary}.md', field: create }
+    view:
+      primary: title
+      fields: [title, year, status, order, isSample]
+      sort: [order, title]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - { name: title, label: 作品标题, type: string, required: true }
+      - { name: subtitle, label: 副标题, type: string, required: true }
+      - { name: summary, label: 摘要, type: text, required: true }
+      - { name: year, label: 年份, type: string, required: true }
+      - { name: status, label: 状态, type: string, required: true }
+      - { name: role, label: 角色, type: string, required: true }
+      - { name: order, label: 排序数字, type: number, required: true }
+      - name: coverPattern
+        label: 封面风格
+        type: select
+        default: grid
+        required: true
+        options:
+          values:
+            - { value: grid, label: 墨迹书页 }
+            - { value: waves, label: 脉络波形 }
+            - { value: layers, label: 素纸标本 }
+      - { name: stack, label: 技术栈, type: string, list: true }
+      - { name: highlights, label: 核心亮点, type: text, list: true }
+      - { name: demoUrl, label: 演示链接, type: string }
+      - { name: repoUrl, label: 源码链接, type: string }
+      - { name: featured, label: 首页精选, type: boolean, default: false }
+      - { name: isSample, label: 示例标记, type: boolean, default: false }
+      - { name: body, label: 正文, type: rich-text }
+  - name: site
+    label: 站点与关于我
+    type: file
+    path: src/content/site.json
+    format: json
+    fields:
+      - { name: name, label: 站名, type: string, required: true }
+      - { name: subtitle, label: 副标题, type: string, required: true }
+      - { name: description, label: SEO 描述, type: text, required: true }
+      - { name: author, label: 作者, type: string, required: true }
+      - { name: email, label: 邮箱, type: string }
+      - { name: github, label: GitHub, type: string }
+      - { name: x, label: X / Twitter, type: string }
+      - name: intro
+        label: 首页开屏
+        type: object
+        fields:
+          - { name: title, label: 大标题, type: string, required: true }
+          - { name: paragraphs, label: 两段导语, type: text, list: true, required: true }
+      - name: knowledgeBase
+        label: 旧站知识库
+        type: object
+        fields:
+          - { name: label, label: 按钮简称, type: string, required: true }
+          - { name: title, label: 标题, type: string, required: true }
+          - { name: href, label: 链接 URL, type: string, required: true }
+          - { name: description, label: 说明文字, type: text, required: true }
+      - name: about
+        label: 关于我
+        type: object
+        fields:
+          - { name: heading, label: 主标题, type: text, required: true }
+          - { name: paragraphs, label: 简介段落, type: text, list: true, required: true }
+          - { name: short, label: 短简介, type: text, required: true }
+          - { name: isSample, label: 示例提示, type: boolean }
+          - name: interests
+            label: 关注领域
+            type: object
+            list: true
+            fields:
+              - { name: title, label: 领域名称, type: string, required: true }
+              - { name: description, label: 说明, type: text, required: true }
+          - name: timeline
+            label: 经历时间线
+            type: object
+            list: true
+            fields:
+              - { name: year, label: 时间, type: string, required: true }
+              - { name: title, label: 经历标题, type: string, required: true }
+              - { name: description, label: 说明, type: text, required: true }
+          - name: tools
+            label: 常用工具栈
+            type: object
+            list: true
+            fields:
+              - { name: category, label: 分组名称, type: string, required: true }
+              - { name: items, label: 工具, type: string, list: true, required: true }

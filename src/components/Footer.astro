@@ -1,0 +1,78 @@
+---
+import { site } from '../config/site';
+---
+
+<footer class="footer container">
+  <div class="letter-close">
+    <p>写于桌面与终端之间。</p>
+    <p class="signature">— {site.name}</p>
+  </div>
+  <div class="footer-bottom">
+    <p class="copyright">© <span class="numeric">{new Date().getUTCFullYear()}</span> {site.name}</p>
+    <div class="footer-links">
+      <a href="/rss.xml">RSS ↗</a>
+      <a href={site.knowledgeBase.href} target="_blank" rel="noopener noreferrer" data-astro-prefetch="false">{site.knowledgeBase.label} ↗</a>
+      {site.github ? <a href={site.github} target="_blank" rel="me noopener noreferrer">GitHub ↗</a> : <span>GitHub <small>待填</small></span>}
+      {site.email ? <a href={`mailto:${site.email}`}>Email ↗</a> : <span>Email <small>待填</small></span>}
+    </div>
+    <p class="build-note">用 Astro 静态构建 · 慢慢更新</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: clamp(4.5rem, 9vw, 8rem);
+    border-top: 3px double var(--color-rule-strong);
+    padding-block: 2.5rem 1.25rem;
+  }
+
+  .letter-close {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+  }
+
+  .signature {
+    margin-top: 0.3rem;
+    font-size: 1.7rem;
+    letter-spacing: -0.03em;
+  }
+
+  .footer-bottom,
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+    color: var(--color-muted);
+    font-size: 0.6875rem;
+  }
+
+  .footer-bottom {
+    justify-content: space-between;
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--color-rule);
+    padding-top: 0.9rem;
+  }
+
+  .footer-links a,
+  .footer-links span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+
+  small {
+    color: var(--color-subtle);
+    font-size: 0.6875rem;
+  }
+
+  @media (max-width: 600px) {
+    .footer-bottom {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+</style>
+

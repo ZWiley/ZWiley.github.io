@@ -1,0 +1,213 @@
+---
+import { site } from '../config/site';
+
+const pathname = Astro.url.pathname;
+---
+
+<header class="masthead container">
+  <div class="edition-row">
+    <p class="edition-label eyebrow">PERSONAL EDITION <span>· {site.subtitle}</span></p>
+    <div class="edition-actions">
+      <a class="edition-link" href={site.knowledgeBase.href} target="_blank" rel="noopener noreferrer" data-astro-prefetch="false">
+        {site.knowledgeBase.label} <span aria-hidden="true">↗</span>
+      </a>
+      <a class="edition-link" href="/rss.xml" aria-label="订阅 RSS">RSS <span aria-hidden="true">↗</span></a>
+      <button id="theme-toggle" type="button" aria-label="切换到暗色模式" aria-pressed="false">
+        <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M20.5 13.2A8.5 8.5 0 0 1 10.8 3.5a8.5 8.5 0 1 0 9.7 9.7Z" />
+        </svg>
+        <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.75" />
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="masthead-main">
+    <a class="wordmark" href="/" aria-label="wileyz 首页">{site.name}<span class="wordmark-dot">.</span></a>
+    <nav aria-label="主导航">
+      {site.nav.map(({ label, href }) => {
+        const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
+        return <a href={href} aria-current={active ? 'page' : undefined}>{label}</a>;
+      })}
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('#theme-toggle')!;
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  let explicitChoice = false;
+
+  try {
+    const saved = localStorage.getItem('wileyz-theme');
+    explicitChoice = saved === 'light' || saved === 'dark';
+  } catch {
+    explicitChoice = false;
+  }
+
+  function updateToggle() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    toggle.setAttribute('aria-label', dark ? '切换到亮色模式' : '切换到暗色模式');
+    toggle.setAttribute('aria-pressed', String(dark));
+  }
+
+  updateToggle();
+  toggle.addEventListener('click', () => {
+    const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    explicitChoice = true;
+    updateToggle();
+    try {
+      localStorage.setItem('wileyz-theme', theme);
+    } catch {
+      toggle.setAttribute('title', '主题已切换；浏览器未允许保存，下次访问将跟随系统');
+    }
+  });
+
+  media.addEventListener('change', ({ matches }) => {
+    if (!explicitChoice) {
+      document.documentElement.dataset.theme = matches ? 'dark' : 'light';
+      updateToggle();
+    }
+  });
+</script>
+
+<style>
+  .masthead {
+    border-bottom: 3px double var(--color-rule-strong);
+  }
+
+  .edition-row,
+  .masthead-main,
+  .edition-actions,
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .edition-row {
+    min-height: 40px;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .edition-label {
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .edition-label span {
+    margin-left: 0.5rem;
+  }
+
+  .edition-actions {
+    gap: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .edition-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+  }
+
+  #theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  #theme-toggle:hover {
+    color: var(--color-accent);
+  }
+
+  #theme-toggle svg {
+    stroke: var(--color-ink);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sun {
+    display: none;
+  }
+
+  :global([data-theme='dark']) .sun {
+    display: block;
+  }
+
+  :global([data-theme='dark']) .moon {
+    display: none;
+  }
+
+  .masthead-main {
+    gap: 1rem 2rem;
+    padding-block: 0.95rem 0.85rem;
+  }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-size: 2.75rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.06em;
+  }
+
+  .wordmark-dot {
+    color: var(--color-accent);
+  }
+
+  nav {
+    gap: clamp(1.25rem, 3vw, 2.6rem);
+  }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border-bottom: 1px solid var(--color-paper);
+    font-size: 0.875rem;
+  }
+
+  nav a[aria-current='page'] {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 600px) {
+    .edition-label span {
+      display: none;
+    }
+
+    .masthead-main {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+
+    .wordmark {
+      font-size: 2.35rem;
+    }
+
+    nav {
+      width: 100%;
+      gap: 1rem;
+    }
+
+    nav a {
+      font-size: 0.8125rem;
+    }
+  }
+</style>
+

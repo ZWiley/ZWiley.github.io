@@ -1,0 +1,164 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 520 520"
+  width="520"
+  height="520"
+  preserveAspectRatio="xMidYMid slice"
+  role="img"
+  aria-label="日式现代主义版画：陶土红的太阳悬于靛蓝折页与鼠尾草绿山形之上，暖色纸面留白，右下角有 W·Z 方印。"
+  focusable="false"
+>
+  <defs>
+    <filter id="hero-plate-paper-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.82"
+        numOctaves="1"
+        seed="12"
+        stitchTiles="stitch"
+        result="grain"
+      />
+      <feComposite in="SourceGraphic" in2="grain" operator="in" />
+    </filter>
+  </defs>
+
+  <g aria-hidden="true">
+    <rect class="frame" width="520" height="520" />
+    <rect class="mat" x="12" y="12" width="496" height="496" />
+    <rect class="paper" x="28" y="28" width="464" height="464" />
+
+    <path class="sun-halo" d="M244 172A108 108 0 0 1 352 64" />
+    <path class="sun-orbit" d="M222 172A130 130 0 0 1 352 42" />
+    <circle class="sun" cx="352" cy="172" r="59" />
+
+    <path
+      class="distant-ridge"
+      d="M66 327C102 272 137 252 178 252
+        C227 252 245 293 288 319L352 365H66Z"
+    />
+    <path
+      class="sage-ridge"
+      d="M66 354C107 313 147 299 187 308
+        C224 316 242 347 284 357L336 398H66Z"
+    />
+    <path
+      class="folded-ridge"
+      d="M84 370L218 226L272 286L386 244L438 370L272 425Z"
+    />
+    <path class="lit-fold" d="M272 286L386 244L355 339L272 425Z" />
+    <path class="paper-fold" d="M218 226L240 335L272 425L186 350Z" />
+    <path class="fold-edge" d="M218 226L240 335L272 425" />
+    <path class="page-edge" d="M290 304L368 275 M288 318L362 289" />
+
+    <g class="measure">
+      <path d="M76 116H155 M76 111V121 M155 111V121" />
+      <path d="M76 129H111" />
+      <path d="M76 443H245 M76 439V447 M143 441V445 M245 439V447" />
+    </g>
+
+    <rect
+      class="grain"
+      x="28"
+      y="28"
+      width="464"
+      height="464"
+      filter="url(#hero-plate-paper-grain)"
+    />
+
+    <g class="stamp" transform="rotate(-3 434 450)">
+      <rect x="415" y="431" width="38" height="38" />
+      <text x="434" y="454" text-anchor="middle">W·Z</text>
+    </g>
+  </g>
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+  }
+
+  .frame {
+    fill: var(--color-paper-3);
+  }
+
+  .mat {
+    fill: var(--color-surface);
+    stroke: var(--color-rule);
+    stroke-width: 1;
+  }
+
+  .paper {
+    fill: var(--color-paper);
+  }
+
+  .sun-halo {
+    stroke: var(--color-accent-soft);
+    stroke-width: 16;
+  }
+
+  .sun-orbit {
+    stroke: var(--color-accent);
+    stroke-width: 1;
+    opacity: 0.5;
+  }
+
+  .sun {
+    fill: var(--color-accent);
+  }
+
+  .distant-ridge {
+    fill: var(--color-art-sage-soft);
+  }
+
+  .sage-ridge {
+    fill: var(--color-art-sage);
+  }
+
+  .folded-ridge {
+    fill: var(--color-art-indigo);
+  }
+
+  .lit-fold {
+    fill: var(--color-art-indigo-soft);
+  }
+
+  .paper-fold {
+    fill: var(--color-paper-2);
+  }
+
+  .fold-edge {
+    stroke: var(--color-art-ochre);
+    stroke-width: 1.2;
+  }
+
+  .page-edge {
+    stroke: var(--color-art-indigo);
+    stroke-width: 1;
+    opacity: 0.35;
+  }
+
+  .measure {
+    stroke: var(--color-art-ochre);
+    stroke-width: 1.5;
+  }
+
+  .grain {
+    fill: var(--color-ink);
+    opacity: 0.045;
+  }
+
+  .stamp rect {
+    stroke: var(--color-accent);
+    stroke-width: 1.2;
+  }
+
+  .stamp text {
+    fill: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+</style>

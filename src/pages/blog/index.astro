@@ -1,0 +1,214 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogRow from '../../components/BlogRow.astro';
+import { site } from '../../config/site';
+import { getPublishedPosts } from '../../utils/content';
+
+const posts = await getPublishedPosts();
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+const years = [...new Set(posts.map((post) => post.data.pubDate.getUTCFullYear()))];
+---
+
+<BaseLayout title="博客" description="关于工程、写作、排版与工具的长短笔记。按年份归档，慢慢积累。">
+  <header class="page-heading">
+    <p class="eyebrow">THE NOTEBOOK / 博客</p>
+    <h1>想清楚，再写下来。</h1>
+    <p class="lead">记录做东西时的选择，也记录推翻这些选择的过程。</p>
+    <p class="knowledge-note">
+      早期系统读书笔记保留在
+      <a class="text-link" href={site.knowledgeBase.href} target="_blank" rel="noopener noreferrer" data-astro-prefetch="false">
+        {site.knowledgeBase.title} <span aria-hidden="true">↗</span>
+      </a>。
+    </p>
+    <div class="actions">
+      <p class="meta numeric">共 {posts.length} 篇文章</p>
+      <a class="text-link" href="/rss.xml">通过 RSS 订阅 <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <div class="filters" aria-label="按标签筛选文章" hidden>
+    <button type="button" data-tag="" aria-pressed="true">全部 <span>{posts.length}</span></button>
+    {tags.map((tag) => (
+      <button type="button" data-tag={tag} aria-pressed="false">
+        {tag} <span>{posts.filter((post) => post.data.tags.includes(tag)).length}</span>
+      </button>
+    ))}
+  </div>
+  <p id="filter-status" class="meta filter-status" role="status" aria-live="polite" hidden></p>
+
+  <div class="archive">
+    {years.map((year) => (
+      <section class="year-group" data-year-group aria-labelledby={`year-${year}`}>
+        <h2 id={`year-${year}`} class="year numeric">{year}<span>ARCHIVE</span></h2>
+        <ul>
+          {posts.filter((post) => post.data.pubDate.getUTCFullYear() === year)
+            .map((post) => <BlogRow post={post} compactDate />)}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <div id="empty-state" class="empty-state" hidden>
+    <h2>这个标签下，还没有文章。</h2>
+    <p>换一个词，或回到全部笔记。</p>
+    <button type="button" id="clear-filter" class="button">清空筛选</button>
+  </div>
+  {posts.length === 0 && <p class="editor-note">笔记正在整理中，欢迎以后再来。</p>}
+</BaseLayout>
+
+<script>
+  const filters = document.querySelector<HTMLElement>('.filters')!;
+  const buttons = [...filters.querySelectorAll<HTMLButtonElement>('[data-tag]')];
+  const entries = [...document.querySelectorAll<HTMLElement>('[data-post-tags]')].map((element) => ({
+    element,
+    tags: JSON.parse(element.dataset.postTags!) as string[],
+  }));
+  const groups = document.querySelectorAll<HTMLElement>('[data-year-group]');
+  const status = document.querySelector<HTMLElement>('#filter-status')!;
+  const empty = document.querySelector<HTMLElement>('#empty-state')!;
+
+  function filterPosts(tag: string) {
+    let count = 0;
+    for (const entry of entries) {
+      const matches = !tag || entry.tags.includes(tag);
+      entry.element.hidden = !matches;
+      if (matches) count += 1;
+    }
+    groups.forEach((group) => {
+      group.hidden = !group.querySelector('[data-post-tags]:not([hidden])');
+    });
+    buttons.forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.tag === tag));
+    });
+    status.hidden = !tag;
+    status.textContent = tag ? `「${tag}」下的 ${count} 篇文章` : '';
+    empty.hidden = count > 0 || !tag;
+  }
+
+  function selectTag(tag: string) {
+    const url = new URL(window.location.href);
+    if (tag) url.searchParams.set('tag', tag);
+    else url.searchParams.delete('tag');
+    window.history.pushState(null, '', url);
+    filterPosts(tag);
+  }
+
+  filters.hidden = false;
+  filterPosts(new URLSearchParams(window.location.search).get('tag') ?? '');
+  buttons.forEach((button) => button.addEventListener('click', () => selectTag(button.dataset.tag!)));
+  document.querySelector('#clear-filter')!.addEventListener('click', () => selectTag(''));
+  window.addEventListener('popstate', () => {
+    filterPosts(new URLSearchParams(window.location.search).get('tag') ?? '');
+  });
+</script>
+
+<style>
+  .knowledge-note {
+    margin-top: 1rem;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+  }
+
+  .knowledge-note a {
+    font-size: inherit;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    border-block: 1px solid var(--color-rule);
+    padding-block: 0.75rem;
+  }
+
+  .filters button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    padding: 0.2rem 0.15rem;
+    border: 0;
+    border-bottom: 1px solid var(--color-paper);
+    background: none;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+  }
+
+  .filters button[aria-pressed='true'] {
+    border-bottom-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .filters span {
+    color: var(--color-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .filter-status {
+    margin-top: 1.5rem;
+  }
+
+  .year-group {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+
+  .year {
+    padding-top: 1.35rem;
+    font-family: var(--font-mono);
+    font-size: 2rem;
+    font-weight: 400;
+    letter-spacing: -0.07em;
+  }
+
+  .year span {
+    display: block;
+    margin-top: 0.5rem;
+    color: var(--color-subtle);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+  }
+
+  .year-group ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .year-group :global(.blog-row) {
+    grid-template-columns: 55px minmax(0, 1fr);
+    gap: 0.75rem 1.5rem;
+  }
+
+  .empty-state {
+    padding-block: 4rem;
+  }
+
+  .empty-state p {
+    margin-block: 1rem 1.5rem;
+    color: var(--color-muted);
+  }
+
+  @media (max-width: 760px) {
+    .year-group {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+
+    .year span {
+      display: inline;
+      margin-left: 1rem;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .year-group :global(.blog-row) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+

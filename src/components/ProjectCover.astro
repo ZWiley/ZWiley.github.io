@@ -1,0 +1,388 @@
+---
+interface Props {
+  pattern: 'grid' | 'waves' | 'layers';
+  title?: string;
+}
+
+const { pattern, title } = Astro.props;
+const descriptions = {
+  grid: 'Inkmark 阅读版画：象牙色双栏书页、靛蓝文字色块、陶土红书签与页边批注。',
+  waves: 'TraceLens 时间版画：靛蓝薄雾中的流动波形，穿过鼠尾草绿与赭黄色延迟色带，点缀陶土红脉冲。',
+  layers: 'PaperGrid 字体海报：暖赭色与象牙色纸面叠合，大幅衬线 Aa 与「素纸」呼应黄金比例圆弧。',
+};
+const accessibleName = title
+  ? `${title} — ${descriptions[pattern]}`
+  : descriptions[pattern];
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 720 440"
+  width="100%"
+  height="100%"
+  preserveAspectRatio="xMidYMid slice"
+  role="img"
+  aria-label={accessibleName}
+  focusable="false"
+>
+  <g aria-hidden="true">
+    {pattern === 'grid' && (
+      <>
+        <rect class="paper-edge" width="720" height="440" />
+        <path class="sage-wash" d="M0 290L286 440H0Z" />
+        <path class="ochre-wash" d="M502 0H720V161Z" />
+
+        <path
+          class="book-binding"
+          d="M98 73L360 83L622 73V368L360 389L98 368Z"
+        />
+        <path
+          class="surface"
+          d="M104 64Q233 54 360 76V377Q234 354 104 361Z"
+        />
+        <path
+          class="paper"
+          d="M360 76Q490 54 616 64V361Q489 354 360 377Z"
+        />
+        <path class="book-gutter" d="M360 77V376" />
+        <path class="bookmark" d="M542 61H560V147L551 135L542 147Z" />
+
+        <text class="caption" x="138" y="98">READ / THINK / KEEP</text>
+        <text class="book-title" x="136" y="145">Inkmark</text>
+        <g class="type-lines">
+          <rect x="138" y="164" width="177" height="4" />
+          <rect x="138" y="176" width="148" height="4" />
+        </g>
+        <text class="book-note" x="138" y="207">留一页空白</text>
+
+        <rect class="indigo" x="138" y="230" width="181" height="84" />
+        <text class="book-initial" x="156" y="298">Ii</text>
+        <path class="initial-rule" d="M238 252H298 M238 266H285 M238 280H293" />
+
+        <text class="book-heading" x="397" y="128">阅读之间</text>
+        <g class="type-lines">
+          {[176, 161, 180, 148, 174, 124].map((width, index) => (
+            <rect x="398" y={153 + index * 12} width={width} height="4" />
+          ))}
+          {[178, 154, 170, 102].map((width, index) => (
+            <rect x="398" y={251 + index * 12} width={width} height="4" />
+          ))}
+        </g>
+        <path class="annotation" d="M397 231Q440 226 479 230" />
+        <path class="margin-mark" d="M607 156H627V193H617 M615 270H637" />
+        <text class="margin-note" x="637" y="179">记</text>
+        <text class="caption" x="138" y="342">01</text>
+        <text class="caption" x="577" y="342" text-anchor="end">02</text>
+      </>
+    )}
+
+    {pattern === 'waves' && (
+      <>
+        <rect class="indigo-wash" width="720" height="440" />
+        <path
+          class="mist"
+          d="M0 312C146 276 213 362 366 336S598 277 720 304V440H0Z"
+        />
+        <rect class="latency-sage" x="242" y="106" width="86" height="242" />
+        <rect class="latency-ochre" x="419" y="106" width="56" height="242" />
+
+        <text class="wave-title" x="52" y="66">TraceLens</text>
+        <text class="caption" x="666" y="62" text-anchor="end">TIME / SIGNAL</text>
+
+        <path
+          class="wave wave-distant"
+          d="M-24 142C60 142 92 109 151 109
+            S231 177 294 177S386 87 447 87
+            S519 143 582 143S666 115 744 115"
+        />
+        <path
+          class="wave wave-lead"
+          d="M-24 187C60 187 92 150 151 150
+            S231 217 294 217S386 125 447 125
+            S519 181 582 181S666 154 744 154"
+        />
+        <path
+          class="wave wave-sage"
+          d="M-24 227C72 227 105 200 162 200
+            S241 259 300 259S387 173 448 173
+            S529 227 590 227S670 201 744 201"
+        />
+        <path
+          class="wave"
+          d="M-24 270C72 270 102 247 164 247
+            S246 299 309 299S390 220 450 220
+            S530 271 593 271S673 246 744 246"
+        />
+        <path
+          class="wave wave-distant"
+          d="M-24 308C76 308 116 286 177 286
+            S247 336 314 336S390 267 452 267
+            S532 313 596 313S674 293 744 293"
+        />
+
+        <g class="pulse">
+          <path d="M294 191V203 M294 231V243 M448 148V160 M448 186V198" />
+          <circle class="pulse-ring" cx="294" cy="217" r="7" />
+          <circle cx="294" cy="217" r="2" />
+          <circle cx="448" cy="173" r="5" />
+        </g>
+        <path class="sage-measure" d="M242 362H328 M242 357V367 M328 357V367" />
+        <path class="ochre-measure" d="M419 362H475 M419 357V367 M475 357V367" />
+        <text class="wave-note" x="52" y="395">从声音，到回应</text>
+      </>
+    )}
+
+    {pattern === 'layers' && (
+      <>
+        <rect class="ochre-wash" width="720" height="440" />
+        <path class="poster-underlay" d="M0 0H234L418 440H0Z" />
+        <path class="surface" d="M270 0H720V440H454Z" />
+        <path class="paper" d="M612 0H720V440H554Z" />
+
+        <path
+          class="golden-arc"
+          d="M294 294A210 210 0 0 1 504 84
+            A130 130 0 0 1 634 214A80 80 0 0 1 554 294
+            A50 50 0 0 1 504 244A30 30 0 0 1 534 214
+            A20 20 0 0 1 554 234"
+        />
+        <path class="poster-guide" d="M294 84H634 M634 84V294" />
+
+        <text class="poster-name" x="60" y="51">PaperGrid</text>
+        <text class="specimen" x="57" y="300">Aa</text>
+        <text class="poster-hanzi" x="545" y="179" text-anchor="middle">素</text>
+        <text class="poster-hanzi" x="545" y="255" text-anchor="middle">纸</text>
+
+        <path class="poster-rule" d="M66 333H332" />
+        <text class="poster-note" x="66" y="365">字 与 留 白</text>
+        <text class="caption" x="66" y="401">TYPE / SPACE</text>
+        <rect class="ochre" x="600" y="350" width="34" height="34" />
+      </>
+    )}
+  </g>
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+  }
+
+  .paper {
+    fill: var(--color-paper);
+  }
+
+  .surface {
+    fill: var(--color-surface);
+  }
+
+  .paper-edge {
+    fill: var(--color-paper-2);
+  }
+
+  .indigo {
+    fill: var(--color-art-indigo);
+  }
+
+  .indigo-wash {
+    fill: var(--color-art-indigo-soft);
+  }
+
+  .sage-wash {
+    fill: var(--color-art-sage-soft);
+  }
+
+  .ochre-wash {
+    fill: var(--color-art-ochre-soft);
+  }
+
+  .ochre {
+    fill: var(--color-art-ochre);
+  }
+
+  .book-binding {
+    fill: var(--color-art-indigo-soft);
+    stroke: var(--color-art-indigo);
+    stroke-width: 1;
+  }
+
+  .book-gutter {
+    stroke: var(--color-rule);
+    stroke-width: 1;
+  }
+
+  .bookmark {
+    fill: var(--color-accent);
+  }
+
+  .book-title,
+  .book-heading,
+  .wave-title,
+  .specimen,
+  .poster-hanzi {
+    fill: var(--color-art-indigo);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-style: normal;
+  }
+
+  .book-title {
+    font-size: 43px;
+    letter-spacing: -1.5px;
+  }
+
+  .book-heading {
+    font-size: 27px;
+    letter-spacing: 3px;
+  }
+
+  .type-lines {
+    fill: var(--color-art-indigo);
+    opacity: 0.65;
+  }
+
+  .book-note,
+  .wave-note,
+  .poster-note {
+    fill: var(--color-muted);
+    font-family: var(--font-body);
+    font-size: 13px;
+    letter-spacing: 2px;
+  }
+
+  .book-initial {
+    fill: var(--color-paper);
+    font-family: var(--font-display);
+    font-size: 75px;
+    font-style: normal;
+  }
+
+  .initial-rule {
+    stroke: var(--color-paper);
+    stroke-width: 2;
+    opacity: 0.65;
+  }
+
+  .annotation {
+    stroke: var(--color-accent);
+    stroke-width: 1.5;
+  }
+
+  .margin-mark {
+    stroke: var(--color-art-sage);
+    stroke-width: 1.2;
+  }
+
+  .margin-note {
+    fill: var(--color-art-sage);
+    font-family: var(--font-display);
+    font-size: 15px;
+  }
+
+  .caption,
+  .poster-name {
+    fill: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .mist {
+    fill: var(--color-paper);
+    opacity: 0.45;
+  }
+
+  .latency-sage {
+    fill: var(--color-art-sage);
+    opacity: 0.16;
+  }
+
+  .latency-ochre {
+    fill: var(--color-art-ochre);
+    opacity: 0.2;
+  }
+
+  .wave-title {
+    font-size: 32px;
+    letter-spacing: -0.5px;
+  }
+
+  .wave {
+    stroke: var(--color-art-indigo);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+
+  .wave-lead {
+    stroke-width: 3;
+  }
+
+  .wave-sage {
+    stroke: var(--color-art-sage);
+    stroke-width: 2.2;
+  }
+
+  .wave-distant {
+    opacity: 0.42;
+  }
+
+  .pulse {
+    fill: var(--color-accent);
+    stroke: var(--color-accent);
+    stroke-width: 1.5;
+  }
+
+  .pulse path {
+    fill: none;
+  }
+
+  .pulse-ring {
+    fill: var(--color-art-indigo-soft);
+  }
+
+  .sage-measure {
+    stroke: var(--color-art-sage);
+    stroke-width: 1.5;
+  }
+
+  .ochre-measure {
+    stroke: var(--color-art-ochre);
+    stroke-width: 1.5;
+  }
+
+  .poster-underlay {
+    fill: var(--color-art-ochre);
+    opacity: 0.22;
+  }
+
+  .golden-arc {
+    stroke: var(--color-art-ochre);
+    stroke-width: 1.5;
+  }
+
+  .poster-guide {
+    stroke: var(--color-art-ochre);
+    stroke-width: 0.8;
+    opacity: 0.45;
+  }
+
+  .poster-name {
+    font-size: 13px;
+  }
+
+  .specimen {
+    font-size: 246px;
+    letter-spacing: -15px;
+  }
+
+  .poster-hanzi {
+    font-size: 65px;
+  }
+
+  .poster-rule {
+    stroke: var(--color-art-indigo);
+    stroke-width: 1.5;
+  }
+</style>

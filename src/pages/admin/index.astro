@@ -1,0 +1,222 @@
+---
+import '../../styles/tokens.css';
+import '../../styles/admin.css';
+
+const sharedFields = [
+  { name: 'slug', label: '文件名 slug', hint: '小写英文、数字与短横线；发布后保持地址不变。' },
+  { name: 'title', label: '标题' },
+];
+const blogFields = [
+  ...sharedFields,
+  { name: 'description', label: '摘要', multiline: true },
+  { name: 'pubDate', label: '发布日期', type: 'date' },
+  { name: 'tags', label: '标签', hint: '用逗号分隔；标签里有逗号时用英文双引号包住。', optional: true },
+];
+const projectFields = [
+  ...sharedFields,
+  { name: 'subtitle', label: '副标题' },
+  { name: 'summary', label: '摘要', multiline: true },
+  { name: 'year', label: '年份' },
+  { name: 'status', label: '状态' },
+  { name: 'role', label: '角色' },
+  { name: 'order', label: '排序数字（越小越靠前）', type: 'number' },
+  { name: 'stack', label: '技术栈', hint: '用逗号分隔；项目里有逗号时用英文双引号包住。', optional: true },
+  { name: 'highlights', label: '核心亮点', multiline: true, hint: '每行一条。', optional: true },
+  { name: 'demoUrl', label: '演示链接', type: 'url', optional: true },
+  { name: 'repoUrl', label: '源码链接', type: 'url', optional: true },
+];
+const siteGroups = [
+  { title: '基础信息', fields: [
+    { name: 'name', label: '站名' }, { name: 'subtitle', label: '副标题' },
+    { name: 'description', label: 'SEO 描述', multiline: true }, { name: 'author', label: '作者' },
+    { name: 'email', label: '邮箱', type: 'email', optional: true },
+    { name: 'github', label: 'GitHub', type: 'url', optional: true },
+    { name: 'x', label: 'X / Twitter', type: 'url', optional: true },
+  ] },
+  { title: '首页开屏', fields: [
+    { name: 'intro.title', label: '大标题' },
+    { name: 'intro.paragraphs', label: '两段导语（每行一段）', multiline: true },
+  ] },
+  { title: '旧站知识库 · 随记', fields: [
+    { name: 'knowledgeBase.label', label: '按钮简称' },
+    { name: 'knowledgeBase.title', label: '标题' },
+    { name: 'knowledgeBase.href', label: '链接 URL', type: 'url' },
+    { name: 'knowledgeBase.description', label: '说明文字', multiline: true },
+  ] },
+  { title: '关于我', fields: [
+    { name: 'about.heading', label: '主标题（支持换行）', multiline: true },
+    { name: 'about.paragraphs', label: '简介段落（每行一段）', multiline: true },
+    { name: 'about.short', label: '短简介', multiline: true },
+  ] },
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>wileyz · 内容后台</title>
+    <script is:inline>
+      (() => {
+        let theme;
+        try { theme = localStorage.getItem('wileyz-theme'); } catch {}
+        document.documentElement.dataset.theme = theme === 'light' || theme === 'dark'
+          ? theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#admin-main">跳到内容编辑</a>
+    <header class="admin-header">
+      <div class="brand-row">
+        <a class="admin-brand" href="/admin/" data-astro-prefetch="false">wileyz <span>· 内容后台</span></a>
+        <span id="connection-status" class="status-pill" role="status">正在检查连接…</span>
+      </div>
+      <nav class="header-actions" aria-label="后台工具">
+        <a href="/" target="_blank" rel="noopener noreferrer" data-astro-prefetch="false">查看主站 ↗</a>
+        <a id="actions-link" href="https://github.com/ZWiley/ZWiley.github.io/actions" target="_blank" rel="noopener noreferrer" data-astro-prefetch="false">部署进度 ↗</a>
+        <button id="theme-toggle" type="button" aria-pressed="false">切换主题</button>
+        <button id="disconnect" type="button" hidden>切换连接</button>
+      </nav>
+    </header>
+    <main id="admin-main" tabindex="-1">
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <section id="loading" class="welcome-panel" aria-live="polite">
+        <p class="eyebrow">YOUR PRIVATE WORKDESK</p>
+        <h1>把值得留下的，<br />慢慢写下来。</h1>
+        <p>正在连接你的内容…</p>
+        <button id="retry" class="button" type="button" hidden>重新连接</button>
+      </section>
+      <section id="login-panel" class="welcome-panel" hidden aria-labelledby="login-title">
+        <p class="eyebrow">YOUR PRIVATE WORKDESK</p>
+        <h1 id="login-title">连接 GitHub 仓库</h1>
+        <p class="lead">文章留在自己的仓库。这里负责帮你写好、整理好，再发布。</p>
+        <ol class="connection-guide">
+          <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" data-astro-prefetch="false">创建 Token 页面 ↗</a>，起个好认的名字，设置有效期。</li>
+          <li>在 Repository access 中选 Only select repositories，只勾选 <strong>ZWiley.github.io</strong>（改用其他仓库时选择对应仓库）。</li>
+          <li>在 Repository permissions 中，把 <strong>Contents</strong> 设为 <strong>Read and write</strong>，生成后粘贴到下方。</li>
+        </ol>
+        <form id="connection-form">
+          <div class="form-grid">
+            <label>Owner<input name="owner" value="ZWiley" required autocomplete="off" spellcheck="false" /></label>
+            <label>Repo<input name="repo" value="ZWiley.github.io" required autocomplete="off" spellcheck="false" /></label>
+            <label>Branch<input name="branch" value="master" required autocomplete="off" spellcheck="false" /></label>
+            <label class="full-width">GitHub Token<input name="token" type="password" required autocomplete="off" spellcheck="false" /></label>
+          </div>
+          <p class="field-hint">Token 仅保存在当前浏览器的 localStorage，请勿在共用电脑上保存。请求直连 api.github.com，绝不经过第三方。断开连接会清除它。</p>
+          <p class="field-hint">验证会发送一次故意使用不匹配 SHA 的写请求；GitHub 应拒绝它，不改文件、不创建提交。真正发布只在你点击保存后发生。</p>
+          <div class="button-row">
+            <button class="button primary" type="submit">验证并进入后台</button>
+            <button id="use-local" class="button" type="button" hidden>返回本地直写</button>
+          </div>
+        </form>
+      </section>
+      <section id="workspace" hidden>
+        <div class="workspace-heading">
+          <div><p class="eyebrow">THE EDITORIAL DESK</p><h1>内容工作台<span class="accent-dot">.</span></h1></div>
+          <p id="save-state">所有改动已保存</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="内容分类">
+          <button id="tab-blog" role="tab" aria-controls="panel-blog" aria-selected="true" data-tab="blog">博客文章 <span>01</span></button>
+          <button id="tab-projects" role="tab" aria-controls="panel-projects" aria-selected="false" tabindex="-1" data-tab="projects">作品集 <span>02</span></button>
+          <button id="tab-site" role="tab" aria-controls="panel-site" aria-selected="false" tabindex="-1" data-tab="site">站点与关于我 <span>03</span></button>
+        </div>
+        {(['blog', 'projects'] as const).map((collection) => (
+          <section id={`panel-${collection}`} role="tabpanel" aria-labelledby={`tab-${collection}`} hidden={collection !== 'blog'} class="collection-panel">
+            <aside class="content-sidebar" aria-label={collection === 'blog' ? '文章列表' : '作品列表'}>
+              <label class="search-label">{collection === 'blog' ? '查找文章' : '查找作品'}<input type="search" data-search={collection} placeholder="搜索标题或文件名…" /></label>
+              <button class="button new-entry" type="button" data-new={collection}>＋ 新建{collection === 'blog' ? '文章' : '作品'}</button>
+              <p class="list-count" data-count={collection}></p>
+              <ul class="entry-list" data-list={collection}></ul>
+            </aside>
+            <div class="editor-column">
+              <div class="empty-editor" data-empty={collection}><p class="eyebrow">A FRESH PAGE</p><h2>{collection === 'blog' ? '选一篇继续，' : '选一件继续，'}<br />或从空白开始。</h2></div>
+              <form data-editor={collection} hidden>
+                <fieldset class="editor-fields">
+                  <legend class="sr-only">{collection === 'blog' ? '文章编辑' : '作品编辑'}</legend>
+                  <div class="editor-heading"><h2>{collection === 'blog' ? '文章编辑' : '作品编辑'}</h2><span class="editor-kind">MARKDOWN</span></div>
+                  <p class="file-path" data-path={collection}></p>
+                  <div class="form-grid">
+                    {(collection === 'blog' ? blogFields : projectFields).map((field) => (
+                      <label class={'multiline' in field ? 'full-width' : ''}>
+                        {field.label}
+                        {'multiline' in field
+                          ? <textarea name={field.name} rows={field.name === 'highlights' ? 4 : 2} required={!('optional' in field)} />
+                          : <input name={field.name} type={'type' in field ? field.type : 'text'} step={field.name === 'order' ? 'any' : undefined} required={!('optional' in field)} pattern={field.name === 'slug' ? '[a-z0-9][a-z0-9-]*' : 'type' in field && field.type === 'url' ? 'https?://.+' : undefined} />}
+                        {'hint' in field && <span class="field-hint">{field.hint}</span>}
+                      </label>
+                    ))}
+                    {collection === 'projects' && <label>封面风格<select name="coverPattern"><option value="grid">grid — 墨迹书页</option><option value="waves">waves — 脉络波形</option><option value="layers">layers — 素纸标本</option></select></label>}
+                  </div>
+                  <div class="checkbox-row">
+                    <label><input name="featured" type="checkbox" />首页精选</label>
+                    {collection === 'blog' && <label><input name="draft" type="checkbox" />存为草稿</label>}
+                    <label><input name="isSample" type="checkbox" />示例标记</label>
+                  </div>
+                  <div class="writing-toolbar">
+                    <div class="format-buttons" role="group" aria-label="插入 Markdown 格式">
+                      {['H2', 'H3', '粗体', '代码', '代码块', '引用', '列表'].map((format) => <button type="button" data-format={format}>{format}</button>)}
+                    </div>
+                    <div class="view-buttons" role="group" aria-label="编辑视图">
+                      {['写作', '双栏预览', '预览'].map((view, index) => <button type="button" data-view={['write', 'split', 'preview'][index]} aria-pressed={index === 0 ? 'true' : 'false'}>{view}</button>)}
+                    </div>
+                  </div>
+                  <div class="writing-area" data-mode="write">
+                    <label class="body-field"><span class="sr-only">Markdown 正文</span><textarea name="body" class="markdown-input" spellcheck="false" placeholder="从一个具体的问题开始…" /></label>
+                    <article class="markdown-preview" aria-label="Markdown 实时预览" tabindex="0" hidden></article>
+                  </div>
+                  <div class="writing-meta"><span data-stats={collection}></span><span>轻量预览 · 最终排版以主站为准</span></div>
+                  <div class="editor-actions"><button class="button primary" type="submit">保存并发布</button><button class="button danger" type="button" data-delete={collection}>删除{collection === 'blog' ? '文章' : '作品'}</button></div>
+                  <p class="field-hint">
+                    {collection === 'blog' && '勾选草稿的文章不会出现在公开页。'}
+                    本地保存只写硬盘；线上保存才会创建 GitHub 提交。
+                  </p>
+                </fieldset>
+              </form>
+            </div>
+          </section>
+        ))}
+        <section id="panel-site" role="tabpanel" aria-labelledby="tab-site" hidden>
+          <form id="site-form">
+            <fieldset class="editor-fields">
+              <legend class="sr-only">站点与关于我</legend>
+              <p class="file-path">src/content/site.json</p>
+              {siteGroups.map((group) => (
+                <section class="settings-section"><h2>{group.title}</h2><div class="form-grid">
+                  {group.fields.map((field) => <label class={'multiline' in field ? 'full-width' : ''}>{field.label}
+                    {'multiline' in field
+                      ? <textarea name={field.name} rows={3} required />
+                      : <input name={field.name} type={'type' in field ? field.type : 'text'} required={!('optional' in field)} pattern={'type' in field && field.type === 'url' ? 'https?://.+' : undefined} />}
+                  </label>)}
+                </div></section>
+              ))}
+              <label class="checkbox-label"><input type="checkbox" name="about.isSample" />显示关于我的示例提示</label>
+              {[
+                { key: 'interests', title: '关注领域', action: '新增领域' },
+                { key: 'timeline', title: '经历时间线', action: '新增经历' },
+                { key: 'tools', title: '常用工具栈', action: '新增分组' },
+              ].map((group) => <section class="settings-section">
+                <div class="section-heading"><h2>{group.title}</h2><button type="button" class="button" data-add={group.key}>＋ {group.action}</button></div>
+                <div class="repeat-list" data-repeater={group.key}></div>
+              </section>)}
+              <div class="editor-actions"><button class="button primary" type="submit">保存站点配置并发布</button></div>
+            </fieldset>
+          </form>
+        </section>
+      </section>
+      <section id="conflict-panel" class="conflict-panel" role="alert" hidden>
+        <h2>远端有新版本，你的编辑没有丢</h2>
+        <p>先对照下面的远端原文，在编辑区合并需要保留的内容。确认后再保存，不会自动覆盖。</p>
+        <label>最新远端文件<textarea id="remote-content" readonly rows="12"></textarea></label>
+        <div class="button-row"><button type="button" class="button" id="load-remote">载入远端，放弃当前编辑</button><button type="button" class="button" id="keep-local">我已对照，保留编辑并允许重试</button></div>
+      </section>
+      <noscript><p class="notice">后台需要启用 JavaScript；公开主页不受影响。</p></noscript>
+    </main>
+    <footer class="admin-footer"><span>W · Z / PERSONAL EDITION</span><span>文字归你，文件也归你。</span></footer>
+    <script src="../../scripts/admin.ts"></script>
+  </body>
+</html>

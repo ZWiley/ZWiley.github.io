@@ -1,0 +1,111 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { readingTime } from '../utils/readingTime';
+import { formatCount, formatDate, formatMonthDay } from '../utils/format';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  compactDate?: boolean;
+}
+
+const { post, compactDate = false } = Astro.props;
+const reading = readingTime(post.body ?? '');
+---
+
+<li class="blog-row" data-post-tags={JSON.stringify(post.data.tags)}>
+  <time datetime={formatDate(post.data.pubDate)}>
+    {compactDate ? formatMonthDay(post.data.pubDate, '-') : formatDate(post.data.pubDate)}
+  </time>
+  <div class="entry-body">
+    <h3>
+      <a href={`/blog/${post.id}/`}>
+        {post.data.title} <span class="arrow" aria-hidden="true">↗</span>
+      </a>
+    </h3>
+    <p class="summary">{post.data.description}</p>
+    <div class="entry-meta">
+      <p class="meta numeric">{formatCount(reading.words)} 字 <span aria-hidden="true">/</span> 约 {reading.minutes} 分钟</p>
+      <div class="tag-list">
+        {post.data.tags.map((tag) => <a class="tag" href={`/blog/?tag=${encodeURIComponent(tag)}`}>{tag}</a>)}
+      </div>
+      {post.data.isSample && <span class="sample-badge">示例</span>}
+    </div>
+  </div>
+</li>
+
+<style>
+  .blog-row {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 0.75rem 2rem;
+    border-top: 1px solid var(--color-rule);
+    padding-block: 1.8rem 1.45rem;
+    transition: background-color 180ms var(--ease-editorial);
+  }
+
+  .blog-row:hover,
+  .blog-row:focus-within {
+    background: var(--color-surface);
+  }
+
+  time {
+    padding-top: 0.3rem;
+    color: var(--color-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+  }
+
+  .entry-body {
+    min-width: 0;
+  }
+
+  h3 {
+    font-size: clamp(1.2rem, 2.3vw, 1.55rem);
+  }
+
+  h3 a {
+    display: block;
+    min-height: 44px;
+  }
+
+  .arrow {
+    margin-left: 0.4rem;
+    color: var(--color-subtle);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  .summary {
+    max-width: 50rem;
+    margin-top: 0.25rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+
+  .entry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.5rem;
+    margin-top: 0.35rem;
+  }
+
+  .meta {
+    font-size: 0.6875rem;
+  }
+
+  .meta span {
+    margin-inline: 0.3rem;
+    color: var(--color-rule-strong);
+  }
+
+  @media (max-width: 600px) {
+    .blog-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.6rem;
+      padding-block: 1.5rem 1.1rem;
+    }
+  }
+</style>
+
